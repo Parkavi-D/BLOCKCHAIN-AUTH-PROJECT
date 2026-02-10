@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>🏢 Manufacturer Registration</h2>
+
+  <form method="post" enctype="multipart/form-data">
+      <label>Organization Name</label>
+      <input name="orgName" required>
+
+      <label>Wallet Address (Ganache Account)</label>
+      <input name="wallet" required>
+
+      <label>Upload Proof Document (e.g., PDF/Image)</label>
+      <input type="file" name="doc" required>
+
+      <input type="submit" value="Register for Approval">
+  </form>
+
+  <p style="text-align:center; margin-top: 15px;">**NOTE:** Admin approval is required after this step.</p>
+</div>
+{% endblock %}

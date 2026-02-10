@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+    <h2 style="color: #dc2626;">❌ Operation Failed / Error</h2>
+
+    <p class="error-message">{{ message }}</p>
+
+    <p style="text-align:center; margin-top: 20px;">
+        Please check your Ganache connection, wallet addresses, and gas availability.
+    </p>
+
+    <br><br>
+    <a href="/" class="btn-secondary">Go Home</a>
+
+</div>
+
+{% endblock %}

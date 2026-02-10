@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>👑 Admin - Approve Manufacturer</h2>
+  <p>Manually enter the wallet address of a registered manufacturer to grant approval.</p>
+  <form method="post">
+      <label>Manufacturer Wallet Address to Approve</label>
+      <input name="wallet" required>
+      <input type="submit" value="Approve Manufacturer">
+  </form> 
+  
+  <p style="margin-top: 20px;">**Admin Wallet (Deployer):** `{{ ADMIN_WALLET }}` (Use this wallet for the transaction `from` field if required elsewhere.)</p>
+</div>
+{% endblock %}

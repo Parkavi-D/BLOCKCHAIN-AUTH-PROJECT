@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Traceability</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="nav">
+    <a href="{{ url_for('index') }}" class="logo">🔐 **AUTH CHAIN**</a>
+    <div class="nav-links">
+        <a href="{{ url_for('manufacturer_register') }}">Manufacturer Register</a>
+        <a href="{{ url_for('register_product') }}">Register Product</a>
+        <a href="{{ url_for('admin_approve') }}">Admin Approval</a>
+        <a href="{{ url_for('view_products') }}">View Products</a>
+    </div>
+</div>
+
+<div class="content">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

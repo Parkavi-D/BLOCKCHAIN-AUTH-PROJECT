@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>🚚 Batch Movement Recording</h2>
+    <p>Batch Label: **{{ batch_label }}**</p>
+    <p>This movement will affect **{{ products_count }}** products in this batch.</p>
+
+    <form method="POST">
+        <label for="role">Your Role</label>
+        <select name="role" required>
+            <option value="">-- Select Role --</option>
+            <option value="Wholesaler">Wholesaler</option>
+            <option value="Distributor">Distributor</option>
+            <option value="Retailer">Retailer</option>
+        </select>
+
+        <label>Your Name / Organization</label>
+        <input type="text" name="name" required>
+
+        <label>Date Received</label>
+        <input type="date" name="received_date" required>
+
+        <label>Date Departed (Optional - Leave blank if not departing now)</label>
+        <input type="date" name="departure_date">
+        
+        <label>Your Wallet Address (Ganache Account)</label>
+        <input type="text" name="wallet" required>
+
+        <input type="submit" value="Record Movement on Blockchain">
+    </form>
+</div>
+{% endblock %}
