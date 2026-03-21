@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card success-card" style="text-align: center; border-top: 5px solid #10b981; padding: 40px;">
+
+    <h2 style="color: #10b981; font-size: 2em;">✅ Success!</h2>
+
+    <p class="success-message" style="font-size: 1.2em; margin: 20px 0; font-weight: 600;">
+        {{ message }}
+    </p>
+
+    {% if sub_text %}
+        <p style="color: #64748b; margin-bottom: 20px;">{{ sub_text }}</p>
+    {% endif %}
+
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 30px 0;">
+
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 40px;">
+        
+        {% if individual_qr_filename %}
+        <div class="qr-box">
+            <h3 style="font-size: 1rem; color: #1e293b;">Individual Product QR (Customer)</h3>
+            <img src="{{ url_for('static', filename='qr_codes/' + individual_qr_filename) }}" 
+                 width="220" style="border: 1px solid #e2e8f0; border-radius: 10px; margin: 10px 0;" alt="Individual QR">
+            <p style="font-size: 0.8em; word-break: break-all;">
+                <b>URL:</b> <a href="{{ individual_url }}" target="_blank">{{ individual_url }}</a>
+            </p>
+        </div>
+        {% endif %}
+
+        {% if batch_qr_filename %}
+        <div class="qr-box">
+            <h3 style="font-size: 1rem; color: #1e293b;">Batch QR (Supply Chain)</h3>
+            <img src="{{ url_for('static', filename='qr_codes/' + batch_qr_filename) }}" 
+                 width="220" style="border: 1px solid #e2e8f0; border-radius: 10px; margin: 10px 0;" alt="Batch QR">
+            <p style="font-size: 0.8em; word-break: break-all;">
+                <b>URL:</b> <a href="{{ batch_url }}" target="_blank">{{ batch_url }}</a>
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 40px;">
+        <a href="/" class="btn" style="background: #1e293b; color: white; padding: 12px 25px; border-radius: 5px; text-decoration: none;">Return to Dashboard</a>
+    </div>
+
+</div>
+{% endblock %}

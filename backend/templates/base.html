@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth-Chain | Multi-Layer Authentication</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="nav">
+    <a href="{{ url_for('index') }}" class="logo">
+        🔐 **AUTH CHAIN** {% if w3_connected %}
+            <span style="color: #2ecc71; font-size: 10px;">● Blockchain Active</span>
+        {% else %}
+            <span style="color: #e74c3c; font-size: 10px;">● Offline</span>
+        {% endif %}
+    </a>
+    <div class="nav-links">
+    <a href="{{ url_for('manufacturer_register') }}">Manufacturer Join</a>
+    <a href="{{ url_for('register_product') }}">Product Registration</a>
+    <a href="{{ url_for('admin_approve') }}">Admin Approval</a>
+    <a href="{{ url_for('view_products') }}">View Ledger</a>
+    <a href="{{ url_for('customer_info') }}">Help/Info</a>
+    </div>
+</div>
+
+<div class="content">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

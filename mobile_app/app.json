@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "AuthChain-Scanner",
+    "slug": "auth-chain-scanner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#008080"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.parkavi.authchain"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#008080"
+      },
+      "package": "com.parkavi.authchain",
+      "permissions": [
+        "NFC",
+        "CAMERA"
+      ]
+    },
+    "plugins": [
+      "react-native-nfc-manager",
+      "expo-camera",
+      "expo-image-picker"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card product-details-card">
+    <h2 class="status-{{ status.split(':')[0] | lower | replace(' ', '-') }}">
+        {{ status }}
+    </h2>
+
+    <div class="detail-group">
+        <h3>Product Information</h3>
+        <p><strong>Product ID:</strong> {{ product.id }}</p>
+        <p><strong>Name:</strong> {{ product.name }}</p>
+        <p><strong>Batch:</strong> {{ product.batch_label }}</p>
+        <p><strong>NFC UID:</strong> {{ product.nfc or "N/A (NFC Chip Simulation)" }}</p>
+        <p><strong>Manufacturer:</strong> {{ product.manufacturer }}</p>
+    </div>
+    
+    <div class="detail-group">
+        <h3>Dates</h3>
+        <p><strong>MFG Date:</strong> {{ product.mfg }}</p>
+        <p><strong>EXP Date:</strong> {{ product.exp }}</p>
+        <p><strong>Departure Date:</strong> {{ product.departure }}</p>
+    </div>
+
+    <hr>
+
+    <h3>🚚 Movement Timeline (Full History)</h3>
+
+    {% if movements %}
+        <ul class="timeline">
+        {% for m in movements | reverse %} <li class="timeline-item">
+                <p><strong>{{ m.role }}:</strong></p>
+                <p class="movement-info">{{ m.info }}</p>
+                <small class="movement-time">{{ m.time }}</small>
+                <small class="movement-address">Scanner: {{ m.address }}</small>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No further movement recorded beyond manufacturer.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

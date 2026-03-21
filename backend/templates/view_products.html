@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2 style="text-align:center;">📦 Registered Products Ledger</h2>
+    <p style="text-align:center; color: #4b5563;">List of all products recorded on the blockchain.</p>
+    
+    {% if products %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Batch</th>
+                <th>MFG</th>
+                <th>EXP</th>
+                <th>NFC</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for product in products %}
+    <tr>
+        <td>{{ product.id }}</td>
+        <td>{{ product.name }}</td>
+        <td>{{ product.batch_label }}</td>
+        <td>
+            <a href="{{ url_for('product_verify', pid=product.id) }}">Verify</a> |
+            <a href="{{ url_for('show_qrcode', pid=product.id) }}">QR</a>
+        </td>
+    </tr>
+    {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align:center; margin-top: 20px; color: #ef4444; font-weight: 600;">
+        No products found on the blockchain ledger.
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

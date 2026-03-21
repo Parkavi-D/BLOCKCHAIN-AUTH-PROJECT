@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+    <h2>📦 Register New Product</h2>
+    <p>Generates an Individual QR, Batch QR, and anchors the AI Master Template to the Blockchain.</p>
+
+    <form method="post" enctype="multipart/form-data">
+        
+        <label>Product Name</label>
+        <input name="name" placeholder="e.g. Premium Soap Bar" required>
+
+        <div style="background: #f0fdfa; padding: 15px; border-radius: 8px; border: 1px dashed #008080; margin-bottom: 15px;">
+            <label style="color: #005656; font-weight: bold;">🖼️ AI Master Template (Packaging Cover)</label>
+            <p style="font-size: 0.85em; color: #666; margin-bottom: 8px;">
+                Upload a clear, high-resolution photo of the product packaging. 
+                Our CNN will use this to verify logos and fonts for consumers.
+            </p>
+            <input type="file" name="master_image" accept="image/*" required>
+        </div>
+
+        <label>Batch Label (e.g., BATCH-2024-JAN-001)</label>
+        <input name="batch_label" required>
+
+        <div style="display: flex; gap: 10px;">
+            <div style="flex: 1;">
+                <label>MFG Date</label>
+                <input name="mfg" type="date" required>
+            </div>
+            <div style="flex: 1;">
+                <label>EXP Date</label>
+                <input name="exp" type="date" required>
+            </div>
+        </div>
+
+        <label>Initial Departure Date (From Manufacturer)</label>
+        <input name="departure" type="date" required>
+
+        <label>NFC UID (Hardware Layer - Optional)</label>
+        <input name="nfc" placeholder="Enter NFC chip unique ID">
+
+        <label>Manufacturer Wallet Address (Must be Approved)</label>
+        <input name="wallet" required>
+
+        <input type="submit" value="Register Product & Generate QR Codes">
+    </form>
+</div>
+
+{% endblock %}

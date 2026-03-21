@@ -1,0 +1,366 @@
+/* project/backend/static/css/style.css - STRUCTURE PRESERVED & DUAL THEME APPLIED */
+
+/* Import two contrasting fonts for modern look */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Montserrat:wght@500;700&display=swap');
+
+/* Define NEW Dual Color Variables */
+:root {
+    --color-main: #008080; /* Strong Teal/Cyan Main Color */
+    --color-secondary: #005656; /* Darker Teal for Text/Borders */
+    --color-background-start: #e0ffff; /* Light Cyan Start */
+    --color-background-end: #b2ffff; /* Lighter Cyan End */
+    --color-text-dark: #1e293b; /* Dark Slate for readability */
+    --color-shadow-base: rgba(0, 128, 128, 0.25); /* Teal shadow */
+    --color-success: #10b981; /* Standard Green Success */
+    --color-error: #ef4444; /* Standard Red Error */
+}
+
+/* GLOBAL PAGE LAYOUT */
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    /* Richer, more vibrant gradient - using new colors */
+    background: linear-gradient(135deg, var(--color-background-start) 0%, var(--color-background-end) 100%);
+    min-height: 100vh;
+    color: var(--color-text-dark); /* Darker gray for better contrast */
+    font-size: 14px; /* Reduced base font size */
+    transition: background 0.5s ease;
+}
+
+/* NAVBAR */
+.nav {
+    background: var(--color-secondary); /* Darker Teal Navbar */
+    padding: 15px 30px;
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav .logo {
+    color: #fff; 
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 22px; /* Reduced size (from 24px) */
+    letter-spacing: 0.5px;
+    text-decoration: none;
+}
+
+.nav-links a {
+    color: #e0ffff; /* Light cyan contrast */
+    text-decoration: none;
+    margin-left: 25px;
+    font-weight: 600;
+    font-size: 13px; /* Reduced link size */
+    padding: 8px 0;
+    position: relative;
+    transition: color 0.3s, border-bottom 0.3s;
+}
+
+.nav-links a:hover {
+    color: #fff;
+    border-bottom: 2px solid var(--color-background-start); /* Light color accent */
+}
+
+.content {
+    padding: 30px 20px;
+}
+
+/* CARD STYLE */
+.card {
+    width: 95%;
+    max-width: 600px; 
+    background: #ffffff;
+    padding: 40px; 
+    margin: 40px auto;
+    border-radius: 20px; 
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15), 0 0 10px var(--color-shadow-base);
+    animation: fadeIn 0.6s ease-out;
+}
+
+/* HEADINGS */
+.card h2 {
+    text-align: center;
+    color: var(--color-secondary); /* Darker Teal */
+    margin-bottom: 30px;
+    font-weight: 800;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.6em; /* Reduced size (from 1.8em) */
+    border-bottom: 3px solid var(--color-main); /* Main color accent line */
+    padding-bottom: 10px;
+}
+
+/* LABEL + INPUT */
+label {
+    display: block;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    margin-top: 15px;
+    margin-bottom: 6px;
+    font-size: 0.95em; /* Reduced size (from 1.05em) */
+}
+
+input:not([type=submit]), select, textarea {
+    width: 100%;
+    padding: 12px; /* Reduced padding (from 14px) */
+    margin-bottom: 20px;
+    border-radius: 10px;
+    border: 2px solid #e0ffff; /* Light border color */
+    box-sizing: border-box;
+    background: #ffffff;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--color-main);
+    outline: none;
+    box-shadow: 0 0 0 4px var(--color-shadow-base);
+}
+
+/* BUTTON */
+.btn, input[type=submit] {
+    display: block;
+    width: 100%;
+    padding: 14px; /* Reduced padding (from 15px) */
+    border-radius: 12px;
+    /* Solid Main Color Button */
+    background: var(--color-main);
+    border: none;
+    color: white;
+    font-weight: bold;
+    font-size: 15px; /* Reduced size (from 17px) */
+    cursor: pointer;
+    margin-top: 25px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn:hover, input[type=submit]:hover {
+    transform: translateY(-2px); /* Less pronounced lift */
+    box-shadow: 0 6px 15px var(--color-shadow-base);
+    background: var(--color-secondary); /* Darker Teal on hover */
+}
+
+.btn-secondary {
+    background: #6b7280;
+    text-align: center;
+    color: white;
+    text-decoration: none;
+}
+
+.btn-secondary:hover {
+    background: #4b5563;
+    box-shadow: 0 4px 10px rgba(100, 116, 139, 0.4);
+}
+
+/* TABLE STYLE */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 25px;
+    font-size: 13px; /* Reduced table font size (from 14.5px) */
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+table th, table td {
+    padding: 12px; /* Reduced padding (from 15px) */
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+table th {
+    background: var(--color-secondary); /* Darker Teal for table header */
+    color: #fff;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+table tr:nth-child(even) {
+    background-color: #f8ffff; /* Very light stripe */
+}
+
+/* --- HOMEPAGE/DASHBOARD STYLES --- */
+.hero-section {
+    text-align: center;
+    padding: 50px 30px; /* Reduced padding (from 60px) */
+    background: #e0ffff; /* Light section background */
+    border-radius: 15px;
+    margin-bottom: 40px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.hero-section h1 {
+    color: var(--color-secondary); /* Darker Teal title */
+    font-family: 'Montserrat', sans-serif;
+    font-size: 2.5em; /* Reduced size (from 3em) */
+    margin-bottom: 10px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.hero-section p {
+    color: var(--color-text-dark);
+    font-size: 1.1em; /* Reduced size (from 1.2em) */
+    font-weight: 500;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px; /* Reduced gap (from 30px) */
+    max-width: 1100px;
+    margin: 0 auto 40px auto;
+}
+
+.grid-card {
+    background: white;
+    padding: 25px; /* Reduced padding (from 30px) */
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Less intense shadow */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-left: 6px solid transparent; /* Reduced border size (from 8px) */
+}
+
+.grid-card:hover {
+    transform: translateY(-5px); /* Less pronounced lift */
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+.grid-card h3 {
+    margin-top: 8px;
+    color: var(--color-secondary);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.3em; /* Reduced size (from 1.5em) */
+}
+
+/* Color strips for grid cards - VIBRANT ACCENTS */
+.manufacturer-card { border-left-color: var(--color-success); } 
+.admin-card { border-left-color: var(--color-error); } 
+.view-card { border-left-color: #f97316; } 
+.customer-card { border-left-color: var(--color-main); } 
+
+.info-section {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 25px; /* Reduced padding */
+    border-top: 1px solid #e2e8f0;
+}
+
+/* --- SUCCESS / ERROR STYLES --- */
+.success-card {
+    border-left: 8px solid var(--color-success); 
+}
+
+.success-card h2 {
+    color: var(--color-success);
+    border-bottom-color: var(--color-success);
+}
+
+.success-message {
+    color: var(--color-success);
+    font-weight: 700;
+    text-align: center;
+    font-size: 1em; /* Reduced size (from 1.2em) */
+}
+
+.error-message {
+    color: var(--color-error);
+    font-weight: 700;
+    text-align: center;
+    font-size: 0.95em; /* Reduced size (from 1.1em) */
+    padding: 12px;
+    border: 1px solid #fca5a5;
+    background: #fee2e2;
+    border-radius: 8px;
+}
+
+/* QR IMAGE */
+.success-card img {
+    margin: 20px auto; /* Reduced margin */
+    display: block;
+    width: 250px; /* Reduced size (from 280px) */
+    height: 250px;
+    border: 5px solid #f3f4f6;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* --- PRODUCT DETAILS / HISTORY STYLES --- */
+.product-details-card .status-verified {
+    color: var(--color-success);
+    border-bottom: 3px solid var(--color-success);
+    font-size: 1.4em; /* Reduced size (from 1.6em) */
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+}
+
+.product-details-card .detail-group {
+    border: 1px solid #e2e8f0;
+    background: #f8ffff;
+    padding: 15px; /* Reduced padding (from 20px) */
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.product-details-card .detail-group h3 {
+    margin-top: 0;
+    color: var(--color-secondary);
+    border-bottom: 2px dashed #cbd5e1;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    font-size: 1.1em; /* Reduced size (from 1.2em) */
+}
+
+.timeline {
+    padding: 0;
+    margin-top: 20px;
+}
+
+.timeline-item {
+    border-left: 3px solid var(--color-main); /* Main color timeline line */
+    padding: 0 0 25px 20px; /* Reduced bottom spacing (from 30px) */
+    position: relative;
+    margin-left: 10px;
+}
+
+.timeline-item:before {
+    content: '';
+    position: absolute;
+    width: 12px; /* Reduced size (from 14px) */
+    height: 12px;
+    border-radius: 50%;
+    left: -6px;
+    top: 5px;
+    background: var(--color-main);
+    border: 3px solid white;
+    box-shadow: 0 0 0 3px var(--color-secondary); /* Darker accent glow */
+}
+
+.timeline-item p {
+    margin: 0;
+    line-height: 1.5; /* Slightly tighter line height */
+}
+
+.timeline-item strong {
+    font-size: 1em; /* Reduced size (from 1.1em) */
+    color: var(--color-secondary);
+}
+
+.movement-info {
+    color: #475569;
+    font-size: 0.9em;
+}
+
+.movement-time, .movement-address {
+    display: block;
+    color: #94a3b8;
+    font-size: 0.75em; /* Reduced size (from 0.8em) */
+    margin-top: 2px;
+}
