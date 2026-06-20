@@ -2,14 +2,46 @@
 
 {% block content %}
 <div class="card">
-  <h2>👑 Admin - Approve Manufacturer</h2>
-  <p>Manually enter the wallet address of a registered manufacturer to grant approval.</p>
-  <form method="post">
-      <label>Manufacturer Wallet Address to Approve</label>
-      <input name="wallet" required>
-      <input type="submit" value="Approve Manufacturer">
-  </form> 
+  <h2>👑 Admin - Manufacturer Approval Queue</h2>
+  <p>Review the details and proof documents before granting blockchain access.</p>
+
+  {% if pending %}
+    <table style="width:100%; border-collapse: collapse; margin-top: 20px;">
+      <thead>
+        <tr style="background-color: #f2f2f2; text-align: left;">
+          <th style="padding: 12px; border: 1px solid #ddd;">Org Name</th>
+          <th style="padding: 12px; border: 1px solid #ddd;">Wallet Address</th>
+          <th style="padding: 12px; border: 1px solid #ddd;">Proof Document</th>
+          <th style="padding: 12px; border: 1px solid #ddd;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in pending %}
+        <tr>
+          <td style="padding: 12px; border: 1px solid #ddd;">{{ m.name }}</td>
+          <td style="padding: 12px; border: 1px solid #ddd;"><small>{{ m.wallet }}</small></td>
+          <td style="padding: 12px; border: 1px solid #ddd;">
+    	      <a href="/uploads/{{ m.proof }}" target="_blank" style="text-decoration: none; color: #007bff; font-weight: bold;">
+       		 📄 View Document
+    	      </a>
+          </td>
+          <td style="padding: 12px; border: 1px solid #ddd;">
+            <form method="post" style="display:inline;">
+              <input type="hidden" name="wallet" value="{{ m.wallet }}">
+              <button type="submit" style="background-color: #28a745; color: white; border: none; padding: 8px 15px; cursor: pointer; border-radius: 4px;">Approve</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div style="padding: 20px; background-color: #e9ecef; border-radius: 8px; text-align: center; margin-top: 20px;">
+      <p>✅ No pending approval requests.</p>
+    </div>
+  {% endif %}
   
-  <p style="margin-top: 20px;">**Admin Wallet (Deployer):** `{{ ADMIN_WALLET }}` (Use this wallet for the transaction `from` field if required elsewhere.)</p>
+  <hr style="margin-top: 30px;">
+  <p><small>Logged in as Admin: <code>{{ ADMIN_WALLET }}</code></small></p>
 </div>
 {% endblock %}

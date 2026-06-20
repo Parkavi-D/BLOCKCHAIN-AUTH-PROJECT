@@ -1,7 +1,7 @@
 import os
 import json
 import qrcode
-from flask import Flask, request, render_template, jsonify
+from flask import Flask, request, render_template, jsonify, send_file, url_for, send_from_directory
 from web3 import Web3
 from web3.middleware import ExtraDataToPOAMiddleware
 from dotenv import load_dotenv
@@ -11,6 +11,7 @@ from datetime import datetime
 load_dotenv()
 
 app = Flask(__name__)
+# Folder Configuration
 app.config['UPLOAD_FOLDER'] = 'uploads'
 app.config['MASTER_FOLDER'] = 'uploads/master_templates'
 app.config['LIVE_FOLDER'] = 'uploads/live_scans'
@@ -22,8 +23,8 @@ for folder in [app.config['MASTER_FOLDER'], app.config['LIVE_FOLDER'], app.confi
 
 # ---------------------- Helpers ----------------------
 def get_base_url():
-    """Returns the base URL for QR codes. Uses NGROK if available for mobile testing."""
-    return os.getenv("NGROK_URL") or "http://127.0.0.1:5000"
+    """Returns the base URL for QR codes using the active Ngrok tunnel."""
+    return "https://noninterruptive-lily-dawdlingly.ngrok-free.dev"
 
 def format_date(timestamp):
     """Converts blockchain uint256 to readable string."""
@@ -35,18 +36,47 @@ def format_date(timestamp):
 # ---------------------- Blockchain Connection ----------------------
 w3_connected = False
 contract = None
-try:
-    # Use direct path if necessary, but standard is blockchain/contract_info.json
-    with open("blockchain/contract_info.json") as f:
-        info = json.load(f)
-    ganache_url = os.getenv("GANACHE_URL", "http://127.0.0.1:7545")
-    w3 = Web3(Web3.HTTPProvider(ganache_url))
-    w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
-    if w3.is_connected():
-        contract = w3.eth.contract(address=w3.to_checksum_address(info["address"]), abi=info["abi"])
-        w3_connected = True
-except Exception as e:
-    print(f"ERROR: Blockchain connection failed: {e}")
+
+def init_blockchain():
+    global w3, contract, w3_connected
+    try:
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        json_path = os.path.join(base_dir, "blockchain", "contract_info.json")
+
+        with open(json_path, "r") as f:
+            # This loads the file content
+            info = json.load(f)
+        
+        # --- THE FIX ---
+        # If 'info' itself is a string, we must parse it again
+        if isinstance(info, str):
+            info = json.loads(info)
+            
+        # Now we can safely use .get() or [key] because info is a dictionary
+        abi_data = info.get("abi")
+        if isinstance(abi_data, str):
+            abi_data = json.loads(abi_data)
+        
+        ganache_url = os.getenv("GANACHE_URL", "http://127.0.0.1:7545")
+        w3 = Web3(Web3.HTTPProvider(ganache_url))
+        w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
+        
+        if w3.is_connected():
+            # Get the address safely
+            contract_address = info.get("address")
+            c_addr = w3.to_checksum_address(contract_address)
+            contract = w3.eth.contract(address=c_addr, abi=abi_data)
+            w3_connected = True
+            print(f"--- SUCCESS: Connected to Contract at {c_addr} ---")
+        else:
+            print("--- Ganache Connection Failed ---")
+            w3_connected = False
+            
+    except Exception as e:
+        print(f"--- Blockchain Init Error: {e} ---")
+        w3_connected = False
+
+init_blockchain()
 
 # ---------------------- Routes ----------------------
 
@@ -56,20 +86,41 @@ def index():
 
 @app.route("/manufacturer/register", methods=["GET", "POST"])
 def manufacturer_register():
+    global contract
+    if not contract: 
+        init_blockchain()
+        if not contract:
+            return render_template("error.html", message="Blockchain not connected.")
+    
     if request.method == "POST":
         try:
             name = request.form.get("orgName")
             wallet = w3.to_checksum_address(request.form.get("wallet"))
-            proof = "doc_uploaded.pdf"
-            tx = contract.functions.registerManufacturer(name, proof).transact({"from": wallet})
+            
+            # --- FIXED INDENTATION ---
+            file = request.files.get("proof_file")
+            if file and file.filename != '':
+                filename = f"proof_{wallet}.pdf"
+                full_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+                # This writes the actual PDF data to the disk
+                file.save(full_path) 
+                proof_val = filename
+            else:
+                proof_val = "no_document.pdf"
+            # -------------------------
+
+            tx = contract.functions.registerManufacturer(name, proof_val).transact({"from": wallet, "gas": 500000})
             w3.eth.wait_for_transaction_receipt(tx)
-            return render_template("success.html", message="Manufacturer registration submitted for Admin approval.")
+            return render_template("success.html", message="Registration submitted!")
+            
         except Exception as e:
             return render_template("error.html", message=str(e))
     return render_template("manufacturer_register.html")
 
 @app.route("/product/register", methods=["GET", "POST"])
 def register_product():
+    if not contract: return render_template("error.html", message="Blockchain not connected.")
+
     if request.method == "POST":
         try:
             name = request.form.get("name")
@@ -82,8 +133,8 @@ def register_product():
             
             tx = contract.functions.registerProduct(name, batch_label, mfg, exp, dep, nfc).transact({"from": wallet, "gas": 3000000})
             w3.eth.wait_for_transaction_receipt(tx)
+            
             pid = contract.functions.productCount().call()
-
             base = get_base_url()
             ind_file = f"product_{pid}.png"
             ind_url = f"{base}/verify/{pid}"
@@ -110,24 +161,43 @@ def register_product():
 
 @app.route("/admin/approve", methods=["GET", "POST"])
 def admin_approve():
+    global contract
+    if not contract: init_blockchain()
+    admin_wallet = w3.eth.accounts[0]
+    
     if request.method == "POST":
         try:
             wallet = w3.to_checksum_address(request.form.get("wallet"))
-            tx = contract.functions.approveManufacturer(wallet).transact({"from": w3.eth.accounts[0]})
+            tx = contract.functions.approveManufacturer(wallet).transact({"from": admin_wallet, "gas": 500000})
             w3.eth.wait_for_transaction_receipt(tx)
-            return render_template("success.html", message=f"Wallet {wallet} authorized.")
+            return render_template("success.html", message=f"Manufacturer {wallet} authorized.")
         except Exception as e:
             return render_template("error.html", message=str(e))
-    return render_template("admin_approve.html", ADMIN_WALLET=w3.eth.accounts[0])
+
+    pending_list = []
+    try:
+        pending_addrs = contract.functions.getPendingManufacturers().call()
+        for addr in pending_addrs:
+            m_data = contract.functions.getManufacturer(addr).call()
+            if m_data[2] == False: 
+                pending_list.append({"wallet": addr, "name": m_data[0], "proof": m_data[1]})
+    except Exception as e:
+        print(f"Fetch Error: {e}")
+
+    return render_template("admin_approve.html", pending=pending_list, ADMIN_WALLET=admin_wallet)
 
 @app.route("/products/view")
 def view_products():
+    if not contract: return render_template("error.html", message="Blockchain Disconnected.")
     try:
         count = contract.functions.productCount().call()
         products_list = []
         for i in range(1, count + 1):
             p = contract.functions.getProduct(i).call()
-            products_list.append({"id": p[0], "name": p[1], "batch_label": p[2], "mfg": p[3], "exp": p[4], "nfc": p[6]})
+            products_list.append({
+                "id": p[0], "name": p[1], "batch_label": p[2],
+                "mfg": p[3], "exp": p[4], "nfc": p[6]
+            })
         
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.args.get('format') == 'json':
             return jsonify({"products": products_list})
@@ -136,9 +206,11 @@ def view_products():
     except Exception as e:
         return render_template("error.html", message=str(e))
 
+# --- UPDATED VERIFY ROUTE WITH EUCLIDEAN DISTANCE ---
 @app.route("/verify/<int:pid>", methods=["GET", "POST"])
 def product_verify(pid):
-    # Detect mobile early to use in the error handler
+    if not contract: return jsonify({"error": "No Connection"}), 500
+    
     is_mobile = (request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 
                  request.args.get('format') == 'json')
     
@@ -158,8 +230,12 @@ def product_verify(pid):
                 "address": addrs[i], "time": format_date(times[i])
             })
 
+        REQUIRED_SCANS = 4
+        actual_scans = len(movements)
+        history_complete = (actual_scans >= REQUIRED_SCANS)
+
         status = "PENDING: Awaiting AI Audit"
-        score = 0
+        euclidean_dist = 0.0 
         
         if request.method == "POST":
             live_file = request.files.get('live_photo')
@@ -168,78 +244,74 @@ def product_verify(pid):
                 master_path = os.path.join(app.config['MASTER_FOLDER'], f"master_{pid}.jpg")
                 live_file.save(live_path)
                 
+                print(f"--- DEBUG: Checking for Master at {master_path} ---")
+
                 if os.path.exists(master_path):
-                    similarity = verify_visuals_oneshot(master_path, live_path)
-                    score = round(float(similarity) * 100, 2)
-                    status = f"VERIFIED: {'GENUINE' if similarity > 0.82 else 'SUSPECTED FAKE'}"
+                    euclidean_dist = verify_visuals_oneshot(master_path, live_path)
+                    print(f"--- DEBUG: Raw Distance calculated is: {euclidean_dist} ---")
+                    
+                    # EMERGENCY THRESHOLD FOR DEMO
+                    ai_threshold = 2.0 
+                    
+                    if euclidean_dist < ai_threshold:
+                        if history_complete:
+                            status = "VERIFIED: GENUINE"
+                        else:
+                            status = "SUSPICIOUS: Supply Chain History Missing (Incomplete Provenance)"
+                    else:
+                        status = "VERIFIED: FAKE (AI Visual Forensic Failure)"
                 else:
+                    print("--- DEBUG: MASTER FILE NOT FOUND! ---")
                     status = "ERROR: Master Template Missing"
 
             if is_mobile:
                 return jsonify({
                     "status": status, 
-                    "score": score, 
+                    "euclidean_distance": round(float(euclidean_dist), 4), 
                     "product": product_data, 
-                    "movements": movements
+                    "movements": movements,
+                    "history_complete": history_complete
                 })
 
-        # Added: Handle mobile GET requests (initial scan)
+        # Mobile GET request
         if is_mobile:
-            return jsonify({
-                "status": status, 
-                "score": 0, 
-                "product": product_data, 
-                "movements": movements
-            })
+            return jsonify({"status": status, "product": product_data, "movements": movements})
 
-        return render_template("product_details.html", pid=pid, product=product_data, movements=movements, status=status)
+        return render_template("product_details.html", pid=pid, product=product_data, 
+                               movements=movements, status=status, 
+                               distance=round(float(euclidean_dist), 4))
 
     except Exception as e:
-        print(f"DEBUG ERROR: {str(e)}") # Check your laptop terminal for this!
-        if is_mobile:
-            # Force JSON response to prevent the '<' crash on mobile
-            return jsonify({"error": "Data Fetch Failed", "details": str(e)}), 500
+        print(f"--- SERVER ERROR: {e} ---")
+        if is_mobile: return jsonify({"error": str(e)}), 500
         return render_template("error.html", message=str(e))
-
-    except Exception as e:
-        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            return jsonify({"error": str(e)}), 500
-        return render_template("error.html", message=f"Blockchain Fetch Error: {str(e)}")
 
 @app.route("/scan/batch/<batch_label>", methods=["GET", "POST"])
 def scan_batch(batch_label):
+    if not contract: return render_template("error.html", message="Blockchain Disconnected.")
+    
     if request.method == "POST":
         try:
             role = request.form.get("role")
-            name = request.form.get("name")
+            org_name = request.form.get("name")
             received_date = request.form.get("received_date")
             departure_date = request.form.get("departure_date") or "In Transit"
             wallet = w3.to_checksum_address(request.form.get("wallet"))
-
-            info_msg = f"Org: {name}. Received: {received_date}. Departed: {departure_date}"
+            info_msg = f"Org: {org_name}. Received: {received_date}. Departed: {departure_date}"
 
             count = contract.functions.productCount().call()
             updated_count = 0
             for i in range(1, count + 1):
                 p = contract.functions.getProduct(i).call()
                 if p[2] == batch_label:
-                    tx = contract.functions.recordMovement(i, role, info_msg).transact({"from": wallet})
+                    tx = contract.functions.recordMovement(i, role, info_msg).transact({"from": wallet, "gas": 500000})
                     w3.eth.wait_for_transaction_receipt(tx)
                     updated_count += 1
-
-            return render_template("success.html", message=f"Success! {updated_count} products in Batch {batch_label} updated.")
+            return render_template("success.html", message=f"Success! {updated_count} products updated.")
         except Exception as e:
             return render_template("error.html", message=str(e))
 
-    products_count = 0
-    try:
-        count = contract.functions.productCount().call()
-        for i in range(1, count + 1):
-            p = contract.functions.getProduct(i).call()
-            if p[2] == batch_label:
-                products_count += 1
-    except: pass
-    return render_template("batch_scan.html", batch_label=batch_label, products_count=products_count)
+    return render_template("batch_scan.html", batch_label=batch_label)
 
 @app.route("/qrcode/<int:pid>")
 def show_qrcode(pid):
@@ -250,5 +322,19 @@ def show_qrcode(pid):
 def customer_info():
     return render_template("customer_info.html")
 
+@app.route('/uploads/<filename>')
+def uploaded_file(filename):
+    try:
+        # Construct the full path to the file
+        file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        
+        # send_file is safer for PDFs because it handles the binary stream better
+        return send_file(
+            file_path, 
+            mimetype='application/pdf', 
+            as_attachment=False # This forces it to open in the browser tab
+        )
+    except Exception as e:
+        return str(e), 404
 if __name__ == "__main__":
     app.run(debug=True, host='0.0.0.0', port=5000)

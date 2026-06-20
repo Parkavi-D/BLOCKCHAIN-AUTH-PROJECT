@@ -14,7 +14,7 @@ contract ProductAuth {
         string mfgDate;
         string expDate;
         string departureDate;
-        string nfcUID; // Unique ID for NFC verification
+        string nfcUID; 
         address manufacturer;
         uint createdOn;
     }
@@ -22,26 +22,31 @@ contract ProductAuth {
     // Manufacturer struct
     struct Manufacturer {
         string name;
-        string proofDoc; // Filename of uploaded document
+        string proofDoc; 
         bool isApproved;
     }
 
     // Movement struct (Supply Chain Scan)
     struct Movement {
-        string scannerRole; // e.g., "Supplier", "Distributor", "Retailer"
-        string batchInfo;   // e.g., "Received by [Name] on [Date]. Departed on [Date]."
+        string scannerRole; 
+        string batchInfo;   
         address scannerAddress;
         uint timestamp;
     }
 
+    // --- State Variables ---
     mapping(address => Manufacturer) public manufacturers;
     mapping(uint => Product) public products;
     mapping(uint => Movement[]) public productMovements;
+    
+    // NEW: Array to track addresses waiting for approval (The Queue)
+    address[] public pendingAddresses;
 
     constructor() {
-        admin = msg.sender; // The deployer is the Admin
+        admin = msg.sender; 
     }
 
+    // --- Modifiers ---
     modifier onlyAdmin() {
         require(msg.sender == admin, "Only admin can call this.");
         _;
@@ -54,20 +59,32 @@ contract ProductAuth {
 
     // --- Manufacturer Registration ---
     function registerManufacturer(string memory _name, string memory _proofDoc) public {
-        require(!manufacturers[msg.sender].isApproved, "Manufacturer already approved.");
+        // Ensure they aren't already registered/approved to prevent duplicates in the queue
+        require(keccak256(abi.encodePacked(manufacturers[msg.sender].name)) == keccak256(abi.encodePacked("")), "Manufacturer already registered.");
+        
         manufacturers[msg.sender] = Manufacturer(_name, _proofDoc, false);
+        pendingAddresses.push(msg.sender); // Add to the Admin review list
     }
 
-    // --- Admin Approval (FIXED: Using keccak256 for string comparison) ---
+    // --- Admin Approval ---
     function approveManufacturer(address _wallet) public onlyAdmin {
-        // We check if the stored name is NOT the hash of an empty string ("").
-        // This is the correct way to check if a storage string is empty in Solidity 0.8.17.
-        require(
-            keccak256(abi.encodePacked(manufacturers[_wallet].name)) != keccak256(abi.encodePacked("")),
-            "Manufacturer not registered."
-        ); 
+        require(keccak256(abi.encodePacked(manufacturers[_wallet].name)) != keccak256(abi.encodePacked("")), "Manufacturer not registered.");
         
         manufacturers[_wallet].isApproved = true;
+
+        // Remove the address from the pending queue after approval
+        for (uint i = 0; i < pendingAddresses.length; i++) {
+            if (pendingAddresses[i] == _wallet) {
+                pendingAddresses[i] = pendingAddresses[pendingAddresses.length - 1];
+                pendingAddresses.pop();
+                break;
+            }
+        }
+    }
+
+    // --- Admin Queue View ---
+    function getPendingManufacturers() public view returns (address[] memory) {
+        return pendingAddresses;
     }
 
     function getManufacturer(address _wallet) public view returns (string memory name, string memory proofDoc, bool isApproved) {
@@ -98,7 +115,7 @@ contract ProductAuth {
             block.timestamp
         );
 
-        // Record the initial departure scan from the manufacturer
+        // Record initial departure scan
         string memory initialInfo = string(abi.encodePacked("Product departed from Manufacturer on ", _departureDate));
         productMovements[newId].push(Movement(
             "Manufacturer",
@@ -108,11 +125,11 @@ contract ProductAuth {
         ));
     }
 
-    // --- Movement/Scan Recording (Used by Supply Chain) ---
+    // --- Movement/Scan Recording ---
     function recordMovement(
         uint _productId,
         string memory _role,
-        string memory _info // Includes name, received/departure date etc.
+        string memory _info 
     ) public {
         require(products[_productId].id != 0, "Product does not exist.");
 
@@ -124,7 +141,7 @@ contract ProductAuth {
         ));
     }
 
-    // --- Get Product Info (Used by Customer/Verify) ---
+    // --- Get Product Info ---
     function getProduct(uint _id) public view returns (
         uint id,
         string memory name,
@@ -140,6 +157,7 @@ contract ProductAuth {
         return (p.id, p.name, p.batchLabel, p.mfgDate, p.expDate, p.departureDate, p.nfcUID, p.manufacturer, p.createdOn);
     }
 
+    // --- Get Supply Chain Movements ---
     function getMovements(uint _productId) public view returns (
         string[] memory roles,
         string[] memory infos,

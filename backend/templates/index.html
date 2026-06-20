@@ -2,28 +2,25 @@
 
 {% block content %}
 <div class="hero-section">
-    <h1>Product Authentication System </h1>
+    <h1>PRODUCT AUTHENTICATION SYSTEM </h1>
     <p>Powered by **Blockchain Ledger** for **Authenticity** and **Transparency**.</p>
-    {% if not w3_connected %}
-        <p class="error-message">⚠️ **Warning:** Blockchain (Ganache) not connected! Please start Ganache and run `deploy_contract.py`.</p>
-    {% endif %}
 </div>
 
 <div class="card-grid">
     <a href="{{ url_for('manufacturer_register') }}" class="grid-card manufacturer-card">
-        <h3>🏢 Manufacturer</h3>
+        <h3>Manufacturer</h3>
         <p>Register Organization & Products</p>
     </a>
     <a href="{{ url_for('admin_approve') }}" class="grid-card admin-card">
-        <h3>👑 Admin</h3>
+        <h3>Admin</h3>
         <p>Approve New Manufacturers</p>
     </a>
     <a href="{{ url_for('view_products') }}" class="grid-card view-card">
-        <h3>📦 View All Products</h3>
+        <h3>View All Products</h3>
         <p>Audit Registered Product List</p>
     </a>
     <a href="{{ url_for('customer_info') }}" class="grid-card customer-card">
-    <h3>📱 Customer App</h3>
+    <h3>Customer App</h3>
     <p>Scan QR/NFC for Verification</p>
     </a>
 </div>

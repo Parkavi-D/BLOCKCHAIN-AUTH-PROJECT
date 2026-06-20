@@ -37,7 +37,12 @@ export default function AiAuditScreen({ route, navigation }) {
     });
 
     try {
-      const response = await fetch(`${BASE_URL}/verify/${productId}`, {
+      /**
+       * CRITICAL UPDATE: 
+       * 1. Added '?format=json' to ensure the server sends JSON data, not an HTML page.
+       * 2. This prevents the "Unexpected character: <" SyntaxError.
+       */
+      const response = await fetch(`${BASE_URL}/verify/${productId}?format=json`, {
         method: 'POST',
         body: formData,
         headers: {
@@ -49,17 +54,30 @@ export default function AiAuditScreen({ route, navigation }) {
       const data = await response.json();
       setLoading(false);
       
-      // DECISION FUSION: Pass AI data to the History/Ledger screen
+      /**
+       * EUCLIDEAN DISTANCE LOGIC:
+       * We capture the 'euclidean_distance' variable from the backend.
+       * If it's missing, we fall back to 'score' for compatibility.
+       */
+      const finalMetric = data.euclidean_distance !== undefined 
+        ? data.euclidean_distance 
+        : (data.score || 0);
+
+      // DECISION FUSION: Pass the Forensic Distance and Blockchain Status to the next screen
       navigation.navigate('VerifyNFC', { 
         productId: productId,
         aiStatus: data.status,
-        aiScore: data.score
+        aiScore: finalMetric, // This represents the Euclidean Distance (d)
+        history: data.movements // Passing supply chain history to the result screen
       });
 
     } catch (error) {
-      setLoading(true); // Keep loading state for a moment to show error then reset
       setLoading(false);
-      Alert.alert("Connection Error", "Could not reach the AI verification server.");
+      console.error("Audit Error:", error);
+      Alert.alert(
+        "Audit Failed", 
+        "The AI forensic server returned an invalid response. Ensure your Flask server is running and your IP address is correct."
+      );
     }
   };
 
@@ -76,6 +94,7 @@ export default function AiAuditScreen({ route, navigation }) {
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#1e3a8a" />
           <Text style={styles.loadingText}>Analyzing Packaging Geometry...</Text>
+          <Text style={styles.loadingSubText}>Computing Euclidean Distance (d)</Text>
         </View>
       ) : (
         <TouchableOpacity style={styles.button} onPress={captureImage}>
@@ -94,5 +113,6 @@ const styles = StyleSheet.create({
   button: { backgroundColor: '#1e3a8a', padding: 15, borderRadius: 10, width: '100%', alignItems: 'center' },
   buttonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
   loadingContainer: { alignItems: 'center' },
-  loadingText: { marginTop: 10, color: '#1e3a8a', fontWeight: '600' }
+  loadingText: { marginTop: 10, color: '#1e3a8a', fontWeight: '600' },
+  loadingSubText: { fontSize: 12, color: '#64748b', marginTop: 4 }
 });

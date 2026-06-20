@@ -1,366 +1,239 @@
-/* project/backend/static/css/style.css - STRUCTURE PRESERVED & DUAL THEME APPLIED */
+/* project/backend/static/css/style.css */
 
-/* Import two contrasting fonts for modern look */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Montserrat:wght@500;700&display=swap');
+/* High-end Dashboard Typography */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 
-/* Define NEW Dual Color Variables */
 :root {
-    --color-main: #008080; /* Strong Teal/Cyan Main Color */
-    --color-secondary: #005656; /* Darker Teal for Text/Borders */
-    --color-background-start: #e0ffff; /* Light Cyan Start */
-    --color-background-end: #b2ffff; /* Lighter Cyan End */
-    --color-text-dark: #1e293b; /* Dark Slate for readability */
-    --color-shadow-base: rgba(0, 128, 128, 0.25); /* Teal shadow */
-    --color-success: #10b981; /* Standard Green Success */
-    --color-error: #ef4444; /* Standard Red Error */
+    /* Crypto Vault Color Palette */
+    --bg-graphite: #1a1a1a;       /* Deep Charcoal */
+    --bg-card: #242424;           /* Slightly lighter graphite */
+    --accent-copper: #f3a053;     /* The Copper/Orange highlight */
+    --accent-hover: #d9863a;      /* Darker copper */
+    --border-dim: #333333;        /* Subtle border */
+    --text-pure: #ffffff;
+    --text-muted: #a0a0a0;
+    --success-green: #22c55e;
+    --error-red: #ef4444;
 }
 
-/* GLOBAL PAGE LAYOUT */
+/* GLOBAL RESET */
 body {
     margin: 0;
-    font-family: 'Poppins', sans-serif;
-    /* Richer, more vibrant gradient - using new colors */
-    background: linear-gradient(135deg, var(--color-background-start) 0%, var(--color-background-end) 100%);
-    min-height: 100vh;
-    color: var(--color-text-dark); /* Darker gray for better contrast */
-    font-size: 14px; /* Reduced base font size */
-    transition: background 0.5s ease;
+    font-family: math;
+    background-color: #a91942fc;
+    color: var(--text-pure);
+    font-size: 20px;
+    line-height: 1.6;
+    text-align : Center
 }
 
-/* NAVBAR */
+/* NAVBAR - Sleek Graphite */
 .nav {
-    background: var(--color-secondary); /* Darker Teal Navbar */
-    padding: 15px 30px;
-    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+    background:var(--bg-graphite);
+    padding: 18px 60px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     position: sticky;
     top: 0;
-    z-index: 100;
+    z-index: 1000;
+    border-bottom: 1px solid var(--border-dim);
 }
 
 .nav .logo {
-    color: #fff; 
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 800;
-    font-size: 22px; /* Reduced size (from 24px) */
-    letter-spacing: 0.5px;
+    font-weight: 700;
+    font-size: 25px;
+    color: var(--accent-copper);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
     text-decoration: none;
 }
 
 .nav-links a {
-    color: #e0ffff; /* Light cyan contrast */
+    color: var(--accent-copper);
     text-decoration: none;
-    margin-left: 25px;
-    font-weight: 600;
-    font-size: 13px; /* Reduced link size */
-    padding: 8px 0;
-    position: relative;
-    transition: color 0.3s, border-bottom 0.3s;
+    margin-left: 30px;
+    font-weight: 800;
+    font-size: 21px;
+    transition: 0.3s;
 }
 
 .nav-links a:hover {
-    color: #fff;
-    border-bottom: 2px solid var(--color-background-start); /* Light color accent */
+    color: var(--accent-copper);
 }
 
+/* CONTENT CONTAINER */
 .content {
-    padding: 30px 20px;
+    padding: 40px 5%;
 }
 
-/* CARD STYLE */
+/* DASHBOARD CARDS - Sharp & Sophisticated */
 .card {
-    width: 95%;
-    max-width: 600px; 
-    background: #ffffff;
-    padding: 40px; 
-    margin: 40px auto;
-    border-radius: 20px; 
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15), 0 0 10px var(--color-shadow-base);
-    animation: fadeIn 0.6s ease-out;
+    background: var(--bg-card);
+    padding: 45px;
+    margin: 30px auto;
+    border-radius: 12px; /* Less rounded, more professional */
+    border: 1px solid var(--border-dim);
+    box-shadow: 0 10px 30px var(--accent-copper);
+    width: 100%;
+    max-width: 700px;
+    box-sizing: border-box;
 }
 
-/* HEADINGS */
 .card h2 {
-    text-align: center;
-    color: var(--color-secondary); /* Darker Teal */
+    font-size: 1.8rem;
+    font-weight: 700;
     margin-bottom: 30px;
-    font-weight: 800;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 1.6em; /* Reduced size (from 1.8em) */
-    border-bottom: 3px solid var(--color-main); /* Main color accent line */
-    padding-bottom: 10px;
+    color: var(--text-pure);
+    border-left: ;
+    padding-left: 15px;
+    text-align: centre;
 }
 
-/* LABEL + INPUT */
+/* FORM ELEMENTS */
 label {
+    font-size: 16px;
+    text-transform: uppercase;
+    color: #ffb812;
+    margin-bottom: 8px;
     display: block;
-    font-weight: 700;
-    color: var(--color-text-dark);
-    margin-top: 15px;
-    margin-bottom: 6px;
-    font-size: 0.95em; /* Reduced size (from 1.05em) */
+    font-weight: 600;
+    letter-spacing: 1px;
 }
 
 input:not([type=submit]), select, textarea {
     width: 100%;
-    padding: 12px; /* Reduced padding (from 14px) */
-    margin-bottom: 20px;
-    border-radius: 10px;
-    border: 2px solid #e0ffff; /* Light border color */
+    padding: 14px;
+    margin-bottom: 24px;
+    border-radius: 8px;
+    border: 1px solid var(--border-dim);
+    background: #121212; /* Darker field background */
+    color: #fff;
+    font-size: 15px;
+    transition: 0.3s;
     box-sizing: border-box;
-    background: #ffffff;
-    transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-input:focus, select:focus, textarea:focus {
-    border-color: var(--color-main);
+input:focus {
+    border-color: var(--accent-copper);
     outline: none;
-    box-shadow: 0 0 0 4px var(--color-shadow-base);
+    box-shadow: 0 0 0 1px var(--accent-copper);
 }
 
-/* BUTTON */
+/* BUTTONS - The Copper Look */
 .btn, input[type=submit] {
-    display: block;
     width: 100%;
-    padding: 14px; /* Reduced padding (from 15px) */
-    border-radius: 12px;
-    /* Solid Main Color Button */
-    background: var(--color-main);
+    padding: 16px;
+    border-radius: 8px;
+    background: #ff7008;
     border: none;
-    color: white;
-    font-weight: bold;
-    font-size: 15px; /* Reduced size (from 17px) */
-    cursor: pointer;
-    margin-top: 25px;
-    transition: transform 0.3s, box-shadow 0.3s;
+    color: #1a1a1a; /* Dark text on light button */
+    font-weight: 700;
+    font-size: 16px;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
 }
 
 .btn:hover, input[type=submit]:hover {
-    transform: translateY(-2px); /* Less pronounced lift */
-    box-shadow: 0 6px 15px var(--color-shadow-base);
-    background: var(--color-secondary); /* Darker Teal on hover */
+    background: var(--accent-hover);
+    transform: translateY(-1px);
 }
 
-.btn-secondary {
-    background: #6b7280;
-    text-align: center;
-    color: white;
-    text-decoration: none;
-}
-
-.btn-secondary:hover {
-    background: #4b5563;
-    box-shadow: 0 4px 10px rgba(100, 116, 139, 0.4);
-}
-
-/* TABLE STYLE */
-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    margin-top: 25px;
-    font-size: 13px; /* Reduced table font size (from 14.5px) */
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-}
-
-table th, table td {
-    padding: 12px; /* Reduced padding (from 15px) */
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-table th {
-    background: var(--color-secondary); /* Darker Teal for table header */
-    color: #fff;
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-table tr:nth-child(even) {
-    background-color: #f8ffff; /* Very light stripe */
-}
-
-/* --- HOMEPAGE/DASHBOARD STYLES --- */
-.hero-section {
-    text-align: center;
-    padding: 50px 30px; /* Reduced padding (from 60px) */
-    background: #e0ffff; /* Light section background */
-    border-radius: 15px;
-    margin-bottom: 40px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-}
-
-.hero-section h1 {
-    color: var(--color-secondary); /* Darker Teal title */
-    font-family: 'Montserrat', sans-serif;
-    font-size: 2.5em; /* Reduced size (from 3em) */
-    margin-bottom: 10px;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.hero-section p {
-    color: var(--color-text-dark);
-    font-size: 1.1em; /* Reduced size (from 1.2em) */
-    font-weight: 500;
-}
-
+/* DASHBOARD GRID */
 .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px; /* Reduced gap (from 30px) */
-    max-width: 1100px;
-    margin: 0 auto 40px auto;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
 }
 
 .grid-card {
-    background: white;
-    padding: 25px; /* Reduced padding (from 30px) */
-    border-radius: 15px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Less intense shadow */
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border-left: 6px solid transparent; /* Reduced border size (from 8px) */
+    background: var(--bg-card);
+    border: 3px solid #b96648;
+    border-radius: 12px;
+    padding: 30px;
+    transition: 0.3s ease;
 }
 
 .grid-card:hover {
-    transform: translateY(-5px); /* Less pronounced lift */
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+    border-color: var(--accent-copper);
 }
 
 .grid-card h3 {
-    margin-top: 8px;
-    color: var(--color-secondary);
-    font-family: 'Montserrat', sans-serif;
-    font-size: 1.3em; /* Reduced size (from 1.5em) */
-}
-
-/* Color strips for grid cards - VIBRANT ACCENTS */
-.manufacturer-card { border-left-color: var(--color-success); } 
-.admin-card { border-left-color: var(--color-error); } 
-.view-card { border-left-color: #f97316; } 
-.customer-card { border-left-color: var(--color-main); } 
-
-.info-section {
-    max-width: 900px;
-    margin: 0 auto;
-    text-align: center;
-    padding: 25px; /* Reduced padding */
-    border-top: 1px solid #e2e8f0;
-}
-
-/* --- SUCCESS / ERROR STYLES --- */
-.success-card {
-    border-left: 8px solid var(--color-success); 
-}
-
-.success-card h2 {
-    color: var(--color-success);
-    border-bottom-color: var(--color-success);
-}
-
-.success-message {
-    color: var(--color-success);
-    font-weight: 700;
-    text-align: center;
-    font-size: 1em; /* Reduced size (from 1.2em) */
-}
-
-.error-message {
-    color: var(--color-error);
-    font-weight: 700;
-    text-align: center;
-    font-size: 0.95em; /* Reduced size (from 1.1em) */
-    padding: 12px;
-    border: 1px solid #fca5a5;
-    background: #fee2e2;
-    border-radius: 8px;
-}
-
-/* QR IMAGE */
-.success-card img {
-    margin: 20px auto; /* Reduced margin */
-    display: block;
-    width: 250px; /* Reduced size (from 280px) */
-    height: 250px;
-    border: 5px solid #f3f4f6;
-    border-radius: 12px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-}
-
-/* --- PRODUCT DETAILS / HISTORY STYLES --- */
-.product-details-card .status-verified {
-    color: var(--color-success);
-    border-bottom: 3px solid var(--color-success);
-    font-size: 1.4em; /* Reduced size (from 1.6em) */
-    padding-bottom: 12px;
-    margin-bottom: 20px;
-}
-
-.product-details-card .detail-group {
-    border: 1px solid #e2e8f0;
-    background: #f8ffff;
-    padding: 15px; /* Reduced padding (from 20px) */
-    border-radius: 10px;
-    margin-bottom: 15px;
-}
-
-.product-details-card .detail-group h3 {
+    color: var(--accent-copper);
     margin-top: 0;
-    color: var(--color-secondary);
-    border-bottom: 2px dashed #cbd5e1;
-    padding-bottom: 6px;
-    margin-bottom: 12px;
-    font-size: 1.1em; /* Reduced size (from 1.2em) */
+    font-size: 1.4rem;
 }
 
-.timeline {
-    padding: 0;
+.grid-card p {
+    color: #FFEB3B;
+    font-size: 17px;
+}
+
+/* TABLES - Trading Dashboard Style */
+table {
+    width: 100%;
+    border-collapse: collapse;
     margin-top: 20px;
 }
 
+table th {
+    background: #2a2a2a;
+    color: var(--accent-copper);
+    padding: 16px;
+    text-align: left;
+    font-size: 13px;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--border-dim);
+}
+
+table td {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-dim);
+    font-size: 14px;
+    color: var(--text-pure);
+}
+
+table tr:hover {
+    background: rgba(243, 160, 83, 0.05); /* Very slight copper tint */
+}
+
+/* STATUS CHIPS */
+.status-verified {
+    display: inline-block;
+    padding: 6px 16px;
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--success-green);
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+/* TIMELINE */
 .timeline-item {
-    border-left: 3px solid var(--color-main); /* Main color timeline line */
-    padding: 0 0 25px 20px; /* Reduced bottom spacing (from 30px) */
+    border-left: 2px solid var(--accent-copper);
+    padding: 0 0 30px 25px;
     position: relative;
-    margin-left: 10px;
 }
 
 .timeline-item:before {
     content: '';
     position: absolute;
-    width: 12px; /* Reduced size (from 14px) */
-    height: 12px;
+    width: 10px;
+    height: 10px;
+    background: var(--accent-copper);
     border-radius: 50%;
     left: -6px;
     top: 5px;
-    background: var(--color-main);
-    border: 3px solid white;
-    box-shadow: 0 0 0 3px var(--color-secondary); /* Darker accent glow */
 }
 
-.timeline-item p {
-    margin: 0;
-    line-height: 1.5; /* Slightly tighter line height */
-}
-
-.timeline-item strong {
-    font-size: 1em; /* Reduced size (from 1.1em) */
-    color: var(--color-secondary);
-}
-
-.movement-info {
-    color: #475569;
-    font-size: 0.9em;
-}
-
-.movement-time, .movement-address {
-    display: block;
-    color: #94a3b8;
-    font-size: 0.75em; /* Reduced size (from 0.8em) */
-    margin-top: 2px;
+/* SUCCESS BOX */
+.success-message {
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid var(--success-green);
+    color: var(--success-green);
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
 }

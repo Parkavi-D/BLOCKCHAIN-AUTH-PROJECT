@@ -19,10 +19,10 @@
         
         {% if individual_qr_filename %}
         <div class="qr-box">
-            <h3 style="font-size: 1rem; color: #1e293b;">Individual Product QR (Customer)</h3>
+            <h3 style="font-size: 1rem; color: #ffe200;">Individual Product QR (Customer)</h3>
             <img src="{{ url_for('static', filename='qr_codes/' + individual_qr_filename) }}" 
                  width="220" style="border: 1px solid #e2e8f0; border-radius: 10px; margin: 10px 0;" alt="Individual QR">
-            <p style="font-size: 0.8em; word-break: break-all;">
+            <p style="font-size: 1.0em; word-break: break-all;">
                 <b>URL:</b> <a href="{{ individual_url }}" target="_blank">{{ individual_url }}</a>
             </p>
         </div>
@@ -30,7 +30,7 @@
 
         {% if batch_qr_filename %}
         <div class="qr-box">
-            <h3 style="font-size: 1rem; color: #1e293b;">Batch QR (Supply Chain)</h3>
+            <h3 style="font-size: 1rem; color: #ffe200;">Batch QR (Supply Chain)</h3>
             <img src="{{ url_for('static', filename='qr_codes/' + batch_qr_filename) }}" 
                  width="220" style="border: 1px solid #e2e8f0; border-radius: 10px; margin: 10px 0;" alt="Batch QR">
             <p style="font-size: 0.8em; word-break: break-all;">
